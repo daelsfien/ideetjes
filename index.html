@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#F5C518">
+<title>Ideetjes · TherHappy</title>
+<style>
+  :root{
+    --geel:#F7C948;
+    --geel-diep:#E6B22E;
+    --inkt:#3a342b;
+    --zacht:#fffaf0;
+    --room:#fdf6e3;
+    --lijn:#efe4c9;
+    --groen:#7BA05B;
+    --mint:#eaf3e2;
+    --grijs:#8c8578;
+    --wit:#ffffff;
+    --schaduw:0 6px 22px rgba(120,95,20,.10);
+    --schaduw-hover:0 10px 30px rgba(120,95,20,.18);
+    --radius:18px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Nunito,Avenir,sans-serif;
+    background:linear-gradient(160deg,#fffdf6 0%,#fdf3dc 100%);
+    color:var(--inkt);
+    min-height:100vh;
+    line-height:1.5;
+  }
+  .wrap{max-width:920px;margin:0 auto;padding:22px 18px 90px}
+
+  /* Header */
+  header.top{display:flex;align-items:center;gap:14px;margin-bottom:6px}
+  .logo{
+    width:46px;height:46px;border-radius:14px;flex:none;
+    background:radial-gradient(circle at 30% 30%,#ffe08a,var(--geel));
+    display:grid;place-items:center;font-size:24px;box-shadow:var(--schaduw);
+  }
+  h1{font-size:1.5rem;margin:0;letter-spacing:-.3px}
+  .subtitle{color:var(--grijs);font-size:.86rem;margin:2px 0 0}
+
+  /* Verras-me banner */
+  .surprise{
+    margin:18px 0 4px;border-radius:var(--radius);padding:16px 18px;
+    background:linear-gradient(120deg,#fff2c4,#ffe79a);
+    border:1px solid var(--geel-diep);box-shadow:var(--schaduw);
+    display:none;position:relative;
+  }
+  .surprise.show{display:block;animation:pop .35s ease}
+  @keyframes pop{from{transform:scale(.97);opacity:0}to{transform:scale(1);opacity:1}}
+  .surprise .lbl{font-size:.72rem;text-transform:uppercase;letter-spacing:1.5px;color:var(--geel-diep);font-weight:800}
+  .surprise .txt{font-size:1.1rem;margin:6px 0 4px;font-weight:600}
+  .surprise .from{font-size:.82rem;color:#8a6d1e}
+  .surprise .close{position:absolute;top:10px;right:12px;cursor:pointer;border:none;background:transparent;font-size:1.1rem;color:#b08a20}
+
+  /* Toolbar */
+  .toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0 20px}
+  button{font-family:inherit;cursor:pointer;border:none;font-size:.92rem}
+  .btn{
+    padding:10px 16px;border-radius:999px;font-weight:700;
+    background:var(--geel);color:#4a3c10;box-shadow:var(--schaduw);
+    transition:transform .12s ease,box-shadow .12s ease;
+  }
+  .btn:hover{transform:translateY(-1px);box-shadow:var(--schaduw-hover)}
+  .btn.ghost{background:var(--wit);color:var(--inkt);border:1px solid var(--lijn);box-shadow:none}
+  .btn.ghost:hover{background:var(--zacht)}
+  .btn.small{padding:7px 13px;font-size:.82rem}
+
+  /* Category grid */
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+  .cat{
+    background:var(--wit);border:1px solid var(--lijn);border-radius:var(--radius);
+    padding:16px;cursor:pointer;position:relative;box-shadow:var(--schaduw);
+    transition:transform .12s ease,box-shadow .12s ease;overflow:hidden;
+  }
+  .cat:hover{transform:translateY(-3px);box-shadow:var(--schaduw-hover)}
+  .cat .emoji{font-size:1.7rem}
+  .cat .tag{
+    display:inline-block;font-size:.66rem;text-transform:uppercase;letter-spacing:1px;
+    font-weight:800;padding:3px 9px;border-radius:999px;margin-top:8px;
+  }
+  .tag.kaartenset{background:var(--mint);color:#4f6b38}
+  .tag.cursus{background:#fce8d8;color:#a15b2b}
+  .tag.eigen{background:#e8eefc;color:#3f5aa6}
+  .cat h3{margin:8px 0 2px;font-size:1.02rem;line-height:1.25}
+  .cat .count{font-size:.82rem;color:var(--grijs);margin-top:6px}
+  .cat .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--geel-diep);margin-right:5px;vertical-align:middle}
+  .cat.add{
+    display:grid;place-items:center;text-align:center;color:var(--grijs);
+    border-style:dashed;background:transparent;box-shadow:none;min-height:120px;
+  }
+  .cat.add:hover{background:var(--zacht);color:var(--inkt)}
+  .cat.add .plus{font-size:1.8rem;line-height:1}
+
+  .sectie-titel{font-size:.78rem;text-transform:uppercase;letter-spacing:1.5px;color:var(--grijs);font-weight:800;margin:26px 4px 10px}
+
+  /* Detail view */
+  .detail{display:none}
+  .detail.show{display:block;animation:pop .3s ease}
+  .back{display:inline-flex;align-items:center;gap:6px;background:transparent;color:var(--inkt);padding:6px 2px;font-weight:700;margin-bottom:8px}
+  .detail-head{display:flex;align-items:flex-start;gap:14px;margin-bottom:16px}
+  .detail-head .emoji{font-size:2.4rem}
+  .detail-head h2{margin:0;font-size:1.4rem}
+  .detail-head .meta{color:var(--grijs);font-size:.85rem;margin-top:3px}
+  .catmenu{margin-left:auto;display:flex;gap:8px}
+
+  .adder{display:flex;gap:8px;margin-bottom:18px}
+  .adder input{
+    flex:1;padding:14px 16px;border-radius:14px;border:1px solid var(--lijn);
+    font-size:1rem;font-family:inherit;background:var(--wit);color:var(--inkt);
+    box-shadow:var(--schaduw);
+  }
+  .adder input:focus{outline:2px solid var(--geel);border-color:var(--geel)}
+
+  ul.ideas{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+  li.idea{
+    background:var(--wit);border:1px solid var(--lijn);border-radius:14px;
+    padding:13px 14px;display:flex;align-items:flex-start;gap:12px;box-shadow:var(--schaduw);
+  }
+  li.idea .check{
+    flex:none;width:24px;height:24px;border-radius:50%;border:2px solid var(--geel-diep);
+    background:transparent;cursor:pointer;margin-top:1px;display:grid;place-items:center;
+    color:transparent;font-size:.9rem;transition:all .15s ease;
+  }
+  li.idea.done .check{background:var(--groen);border-color:var(--groen);color:#fff}
+  li.idea .body{flex:1;min-width:0}
+  li.idea .txt{word-wrap:break-word;white-space:pre-wrap}
+  li.idea.done .txt{text-decoration:line-through;color:var(--grijs)}
+  li.idea .when{font-size:.72rem;color:var(--grijs);margin-top:4px}
+  li.idea .del{flex:none;background:transparent;color:#c9bfa8;font-size:1.1rem;padding:2px 6px}
+  li.idea .del:hover{color:#d9534f}
+  li.idea .txt[contenteditable]{outline:none}
+  li.idea .txt:focus{background:var(--zacht);border-radius:6px;box-shadow:0 0 0 3px var(--zacht)}
+
+  .empty{text-align:center;color:var(--grijs);padding:40px 20px}
+  .empty .big{font-size:2.4rem;margin-bottom:8px}
+
+  .filterbar{display:flex;gap:8px;margin-bottom:14px}
+  .chip{padding:6px 13px;border-radius:999px;border:1px solid var(--lijn);background:var(--wit);font-size:.82rem;font-weight:700;color:var(--grijs);cursor:pointer}
+  .chip.active{background:var(--geel);color:#4a3c10;border-color:var(--geel)}
+
+  /* Modal */
+  .overlay{position:fixed;inset:0;background:rgba(58,52,43,.4);display:none;place-items:center;padding:20px;z-index:50}
+  .overlay.show{display:grid}
+  .modal{background:var(--wit);border-radius:22px;padding:24px;max-width:420px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+  .modal h3{margin:0 0 4px}
+  .modal p{color:var(--grijs);font-size:.86rem;margin:0 0 16px}
+  .modal label{display:block;font-size:.78rem;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:var(--grijs);margin:12px 0 6px}
+  .modal input,.modal select{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--lijn);font-size:1rem;font-family:inherit;background:var(--zacht)}
+  .modal input:focus,.modal select:focus{outline:2px solid var(--geel)}
+  .emoji-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+  .emoji-pick{width:40px;height:40px;border-radius:10px;border:1px solid var(--lijn);background:var(--wit);font-size:1.2rem;cursor:pointer}
+  .emoji-pick.sel{border-color:var(--geel-diep);background:var(--zacht);box-shadow:0 0 0 2px var(--geel)}
+  .modal-actions{display:flex;gap:10px;margin-top:22px}
+  .modal-actions .btn{flex:1;text-align:center}
+
+  footer{text-align:center;color:var(--grijs);font-size:.76rem;margin-top:34px}
+  footer a{color:var(--geel-diep);cursor:pointer;text-decoration:underline}
+  .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--inkt);color:#fff;padding:11px 20px;border-radius:999px;font-size:.85rem;opacity:0;transition:all .3s ease;z-index:60;pointer-events:none}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="logo">💡</div>
+    <div>
+      <h1>Ideetjes</h1>
+      <p class="subtitle">Alles per cursus &amp; kaartenset · happy minds, happy life!</p>
+    </div>
+  </header>
+
+  <!-- Verras me -->
+  <div class="surprise" id="surprise">
+    <button class="close" onclick="hideSurprise()">✕</button>
+    <div class="lbl">✨ Een ideetje om op te pikken</div>
+    <div class="txt" id="surpriseTxt"></div>
+    <div class="from" id="surpriseFrom"></div>
+  </div>
+
+  <!-- HOME -->
+  <div id="home">
+    <div class="toolbar">
+      <button class="btn" onclick="surpriseMe()">✨ Verras me</button>
+      <button class="btn ghost small" onclick="openCatModal()">➕ Categorie</button>
+      <button class="btn ghost small" onclick="exportData()">⬇︎ Back-up</button>
+      <button class="btn ghost small" onclick="document.getElementById('importFile').click()">⬆︎ Herstel</button>
+      <input type="file" id="importFile" accept="application/json" style="display:none" onchange="importData(event)">
+    </div>
+    <div id="catContainer"></div>
+  </div>
+
+  <!-- DETAIL -->
+  <div class="detail" id="detail">
+    <button class="back" onclick="showHome()">← Alle categorieën</button>
+    <div class="detail-head">
+      <div class="emoji" id="dEmoji">📁</div>
+      <div>
+        <h2 id="dName">Categorie</h2>
+        <div class="meta" id="dMeta"></div>
+      </div>
+      <div class="catmenu">
+        <button class="btn ghost small" onclick="renameCat()">✎ Naam</button>
+        <button class="btn ghost small" onclick="deleteCat()">🗑</button>
+      </div>
+    </div>
+
+    <div class="adder">
+      <input id="ideaInput" placeholder="Drop hier een ideetje… (Enter)" autocomplete="off">
+      <button class="btn" onclick="addIdea()">Bewaar</button>
+    </div>
+
+    <div class="filterbar">
+      <button class="chip active" data-f="open" onclick="setFilter('open',this)">Te doen</button>
+      <button class="chip" data-f="done" onclick="setFilter('done',this)">Klaar</button>
+      <button class="chip" data-f="all" onclick="setFilter('all',this)">Alles</button>
+    </div>
+
+    <ul class="ideas" id="ideaList"></ul>
+  </div>
+
+  <footer>
+    Alles blijft privé bewaard op dít toestel. Maak af en toe een <a onclick="exportData()">back-up</a>.
+  </footer>
+</div>
+
+<!-- Category modal -->
+<div class="overlay" id="catOverlay">
+  <div class="modal">
+    <h3 id="catModalTitle">Nieuwe categorie</h3>
+    <p>Een cursus, kaartenset of iets helemaal eigens.</p>
+    <label>Naam</label>
+    <input id="catNameInput" placeholder="bv. Nieuwe kaartenset">
+    <label>Soort</label>
+    <select id="catTypeInput">
+      <option value="kaartenset">Kaartenset</option>
+      <option value="cursus">Cursus / programma</option>
+      <option value="eigen">Eigen categorie</option>
+    </select>
+    <label>Icoontje</label>
+    <div class="emoji-row" id="emojiRow"></div>
+    <div class="modal-actions">
+      <button class="btn ghost" onclick="closeCatModal()">Annuleren</button>
+      <button class="btn" onclick="saveCat()">Bewaren</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ---------- Data ---------- */
+const KEY = 'therhappy_ideetjes_v1';
+const EMOJIS = ['💛','🗂','🃏','💬','🧩','🌈','🔍','🌱','🎯','📚','🧠','✨','🎨','🫶','⭐️','🌟'];
+
+const SEED = {
+  categories: [
+    // Kaartensets
+    {id:'k1', name:'Babbelkaartjes — Gezinseditie', type:'kaartenset', emoji:'💬', ideas:[]},
+    {id:'k2', name:'Gevoelens onder de loep! (2.0)', type:'kaartenset', emoji:'🔍', ideas:[]},
+    {id:'k3', name:'Waar een wil is, is een weg!', type:'kaartenset', emoji:'🌱', ideas:[]},
+    {id:'k4', name:'Zie jij wat ik zie?', type:'kaartenset', emoji:'👀', ideas:[]},
+    {id:'k5', name:"Dolle Dilemma's", type:'kaartenset', emoji:'🧩', ideas:[]},
+    {id:'k6', name:'Startkaartjes', type:'kaartenset', emoji:'🃏', ideas:[]},
+    // Cursussen / programma's
+    {id:'c1', name:'Help! Hoe neem ik een intake af?', type:'cursus', emoji:'📚', ideas:[]},
+    {id:'c2', name:'Help! Ik zit vast met een casus, wat nu?', type:'cursus', emoji:'🧠', ideas:[]},
+    {id:'c3', name:'Happy to HELP you — DESK', type:'cursus', emoji:'🎯', ideas:[]},
+    {id:'c4', name:'Webinar: Ben ik wel een goede therapeut?', type:'cursus', emoji:'🎥', ideas:[]},
+  ]
+};
+
+let state = load();
+let currentCat = null;
+let filter = 'open';
+
+function load(){
+  try{
+    const raw = localStorage.getItem(KEY);
+    if(raw) return JSON.parse(raw);
+  }catch(e){}
+  return JSON.parse(JSON.stringify(SEED));
+}
+function save(){
+  try{ localStorage.setItem(KEY, JSON.stringify(state)); }
+  catch(e){ toast('Kon niet bewaren op dit toestel'); }
+}
+
+/* ---------- Helpers ---------- */
+function uid(){ return 'i'+Math.random().toString(36).slice(2,9)+Date.now().toString(36); }
+function esc(s){ return String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])); }
+function openCount(c){ return c.ideas.filter(i=>!i.done).length; }
+function fmtDate(ts){
+  const d = new Date(ts);
+  return d.toLocaleDateString('nl-BE',{day:'numeric',month:'short'}) ;
+}
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove('show'),2200);
+}
+
+/* ---------- Render home ---------- */
+function renderHome(){
+  const groups = [
+    {type:'kaartenset', label:'Kaartensets'},
+    {type:'cursus', label:'Cursussen & programma’s'},
+    {type:'eigen', label:'Eigen categorieën'},
+  ];
+  let html = '';
+  groups.forEach(g=>{
+    const cats = state.categories.filter(c=>c.type===g.type);
+    if(!cats.length) return;
+    html += `<div class="sectie-titel">${g.label}</div><div class="grid">`;
+    cats.forEach(c=>{
+      const n = openCount(c);
+      html += `<div class="cat" onclick="openCat('${c.id}')">
+        <div class="emoji">${c.emoji||'📁'}</div>
+        <span class="tag ${c.type}">${g.label.replace(/s$/,'').replace('Cursussen & programma’','Cursus').replace('Eigen categorieë','Eigen')}</span>
+        <h3>${esc(c.name)}</h3>
+        <div class="count">${n? `<span class="dot"></span>${n} ${n===1?'ideetje':'ideetjes'}` : 'nog leeg'}</div>
+      </div>`;
+    });
+    html += `</div>`;
+  });
+  html += `<div class="sectie-titel">&nbsp;</div><div class="grid">
+      <div class="cat add" onclick="openCatModal()">
+        <div class="plus">＋</div><div>Nieuwe categorie</div>
+      </div></div>`;
+  document.getElementById('catContainer').innerHTML = html;
+}
+
+/* ---------- Detail ---------- */
+function openCat(id){
+  currentCat = state.categories.find(c=>c.id===id);
+  if(!currentCat) return;
+  filter='open';
+  document.querySelectorAll('.chip').forEach(ch=>ch.classList.toggle('active',ch.dataset.f==='open'));
+  document.getElementById('home').style.display='none';
+  document.getElementById('detail').classList.add('show');
+  hideSurprise();
+  renderDetail();
+  window.scrollTo(0,0);
+}
+function showHome(){
+  currentCat=null;
+  document.getElementById('detail').classList.remove('show');
+  document.getElementById('home').style.display='block';
+  renderHome();
+}
+function renderDetail(){
+  const c=currentCat;
+  document.getElementById('dEmoji').textContent=c.emoji||'📁';
+  document.getElementById('dName').textContent=c.name;
+  const total=c.ideas.length, open=openCount(c);
+  const typeLabel = c.type==='kaartenset'?'Kaartenset':c.type==='cursus'?'Cursus / programma':'Eigen categorie';
+  document.getElementById('dMeta').textContent=`${typeLabel} · ${open} te doen · ${total} in totaal`;
+
+  let items = c.ideas.slice();
+  if(filter==='open') items=items.filter(i=>!i.done);
+  else if(filter==='done') items=items.filter(i=>i.done);
+  items.sort((a,b)=> (a.done-b.done) || (b.created-a.created));
+
+  const list=document.getElementById('ideaList');
+  if(!items.length){
+    list.innerHTML=`<div class="empty"><div class="big">🌱</div>${
+      filter==='done'?'Nog niets afgevinkt.':'Nog geen ideetjes hier — drop je eerste hierboven!'}</div>`;
+    return;
+  }
+  list.innerHTML = items.map(i=>`
+    <li class="idea ${i.done?'done':''}" data-id="${i.id}">
+      <button class="check" onclick="toggleIdea('${i.id}')">✓</button>
+      <div class="body">
+        <div class="txt" contenteditable="true" spellcheck="false"
+             onblur="editIdea('${i.id}',this)"
+             onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}">${esc(i.text)}</div>
+        <div class="when">${fmtDate(i.created)}</div>
+      </div>
+      <button class="del" onclick="deleteIdea('${i.id}')" title="Verwijderen">🗑</button>
+    </li>`).join('');
+}
+
+/* ---------- Idea actions ---------- */
+function addIdea(){
+  const inp=document.getElementById('ideaInput');
+  const v=inp.value.trim();
+  if(!v||!currentCat) return;
+  currentCat.ideas.push({id:uid(),text:v,done:false,created:Date.now()});
+  inp.value=''; save(); renderDetail();
+}
+function toggleIdea(id){
+  const i=currentCat.ideas.find(x=>x.id===id); if(!i)return;
+  i.done=!i.done; save(); renderDetail();
+}
+function editIdea(id,el){
+  const i=currentCat.ideas.find(x=>x.id===id); if(!i)return;
+  const v=el.textContent.trim();
+  if(!v){ deleteIdea(id); return; }
+  i.text=v; save();
+}
+function deleteIdea(id){
+  currentCat.ideas=currentCat.ideas.filter(x=>x.id!==id);
+  save(); renderDetail();
+}
+function setFilter(f,el){
+  filter=f;
+  document.querySelectorAll('.chip').forEach(ch=>ch.classList.remove('active'));
+  el.classList.add('active');
+  renderDetail();
+}
+
+/* ---------- Category actions ---------- */
+let editingCatId=null, pickedEmoji='💛';
+function buildEmojiRow(){
+  const row=document.getElementById('emojiRow');
+  row.innerHTML=EMOJIS.map(e=>`<button class="emoji-pick ${e===pickedEmoji?'sel':''}" onclick="pickEmoji('${e}',this)">${e}</button>`).join('');
+}
+function pickEmoji(e,el){
+  pickedEmoji=e;
+  document.querySelectorAll('.emoji-pick').forEach(b=>b.classList.remove('sel'));
+  el.classList.add('sel');
+}
+function openCatModal(){
+  editingCatId=null; pickedEmoji='💛';
+  document.getElementById('catModalTitle').textContent='Nieuwe categorie';
+  document.getElementById('catNameInput').value='';
+  document.getElementById('catTypeInput').value='kaartenset';
+  document.getElementById('catTypeInput').disabled=false;
+  buildEmojiRow();
+  document.getElementById('catOverlay').classList.add('show');
+  setTimeout(()=>document.getElementById('catNameInput').focus(),50);
+}
+function closeCatModal(){ document.getElementById('catOverlay').classList.remove('show'); }
+function saveCat(){
+  const name=document.getElementById('catNameInput').value.trim();
+  if(!name){ toast('Geef even een naam in'); return; }
+  const type=document.getElementById('catTypeInput').value;
+  if(editingCatId){
+    const c=state.categories.find(x=>x.id===editingCatId);
+    c.name=name; c.emoji=pickedEmoji;
+  }else{
+    state.categories.push({id:uid(),name,type,emoji:pickedEmoji,ideas:[]});
+  }
+  save(); closeCatModal();
+  if(currentCat && currentCat.id===editingCatId) renderDetail(); else showHome();
+}
+function renameCat(){
+  editingCatId=currentCat.id; pickedEmoji=currentCat.emoji||'💛';
+  document.getElementById('catModalTitle').textContent='Categorie aanpassen';
+  document.getElementById('catNameInput').value=currentCat.name;
+  document.getElementById('catTypeInput').value=currentCat.type;
+  document.getElementById('catTypeInput').disabled=true;
+  buildEmojiRow();
+  document.getElementById('catOverlay').classList.add('show');
+}
+function deleteCat(){
+  const n=currentCat.ideas.length;
+  const msg = n? `Deze categorie en ${n} ${n===1?'ideetje':'ideetjes'} verwijderen?` : 'Deze categorie verwijderen?';
+  if(!confirm(msg)) return;
+  state.categories=state.categories.filter(c=>c.id!==currentCat.id);
+  save(); showHome();
+}
+
+/* ---------- Verras me ---------- */
+function surpriseMe(){
+  const pool=[];
+  state.categories.forEach(c=>c.ideas.forEach(i=>{ if(!i.done) pool.push({i,c}); }));
+  if(!pool.length){ toast('Nog geen open ideetjes — drop er eerst een paar 💛'); return; }
+  const pick=pool[Math.floor(Math.random()*pool.length)];
+  document.getElementById('surpriseTxt').textContent=pick.i.text;
+  document.getElementById('surpriseFrom').textContent=`uit “${pick.c.name}”`;
+  const s=document.getElementById('surprise'); s.classList.add('show');
+  s.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function hideSurprise(){ document.getElementById('surprise').classList.remove('show'); }
+
+/* ---------- Back-up ---------- */
+function exportData(){
+  const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  const d=new Date();
+  a.href=url; a.download=`ideetjes-backup-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}.json`;
+  a.click(); URL.revokeObjectURL(url);
+  toast('Back-up gedownload 💾');
+}
+function importData(ev){
+  const file=ev.target.files[0]; if(!file)return;
+  const r=new FileReader();
+  r.onload=()=>{
+    try{
+      const data=JSON.parse(r.result);
+      if(!data.categories||!Array.isArray(data.categories)) throw new Error('bad');
+      if(!confirm('Back-up inladen? Dit vervangt je huidige lijst op dit toestel.')) return;
+      state=data; save(); showHome(); toast('Back-up hersteld ✨');
+    }catch(e){ toast('Dit bestand kon ik niet lezen'); }
+  };
+  r.readAsText(file);
+  ev.target.value='';
+}
+
+/* ---------- Init ---------- */
+document.getElementById('ideaInput').addEventListener('keydown',e=>{
+  if(e.key==='Enter'){ e.preventDefault(); addIdea(); }
+});
+renderHome();
+</script>
+</body>
+</html>
